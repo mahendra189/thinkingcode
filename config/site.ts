@@ -1,24 +1,24 @@
 export type SiteConfig = typeof siteConfig;
 
 export const siteConfig = {
-  name: "Next.js + HeroUI",
-  description: "Make beautiful websites regardless of your design experience.",
+  name: "ThinkingCode",
+  description: "Learn programming by just describing what you want to do.",
   navItems: [
     {
       label: "Home",
       href: "/",
     },
     {
-      label: "Docs",
-      href: "/docs",
+      label: "Playground",
+      href: "/playground",
     },
     {
-      label: "Pricing",
-      href: "/pricing",
+      label: "Tutorials",
+      href: "/tutorials",
     },
     {
-      label: "Blog",
-      href: "/blog",
+      label: "Examples",
+      href: "/examples",
     },
     {
       label: "About",
@@ -27,43 +27,39 @@ export const siteConfig = {
   ],
   navMenuItems: [
     {
-      label: "Profile",
-      href: "/profile",
+      label: "Playground",
+      href: "/playground",
     },
     {
-      label: "Dashboard",
-      href: "/dashboard",
+      label: "Tutorials",
+      href: "/tutorials",
     },
     {
-      label: "Projects",
-      href: "/projects",
+      label: "Examples",
+      href: "/examples",
     },
     {
-      label: "Team",
-      href: "/team",
+      label: "Documentation",
+      href: "/docs",
     },
     {
-      label: "Calendar",
-      href: "/calendar",
+      label: "Community",
+      href: "/community",
     },
     {
-      label: "Settings",
-      href: "/settings",
+      label: "About",
+      href: "/about",
     },
     {
-      label: "Help & Feedback",
-      href: "/help-feedback",
-    },
-    {
-      label: "Logout",
-      href: "/logout",
+      label: "Contact",
+      href: "/contact",
     },
   ],
   links: {
-    github: "https://github.com/heroui-inc/heroui",
-    twitter: "https://twitter.com/hero_ui",
-    docs: "https://heroui.com",
-    discord: "https://discord.gg/9b6yyZKmH4",
-    sponsor: "https://patreon.com/jrgarciadev",
+    github: "https://github.com/thinkingcode",
+    twitter: "https://twitter.com/thinkingcode",
+    docs: "https://docs.thinkingcode.com",
+    discord: "https://discord.gg/thinkingcode",
+    sponsor: "https://github.com/sponsors/thinkingcode",
   },
 };
