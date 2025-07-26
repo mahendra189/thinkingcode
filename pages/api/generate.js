@@ -36,9 +36,15 @@ export default async function handler(req, res) {
        A[Start] --> B[Process]
        B --> C[End]
      \`\`\`
+   - Include relevant images using markdown: ![Description](https://example.com/image.jpg)
+   - Use educational images from reliable sources like:
+     * Unsplash: https://unsplash.com/photos/...
+     * Pixabay: https://pixabay.com/...
+     * Educational diagrams: https://example.com/diagram.png
    - Use analogies and simple language that kids can understand
    - Break down complex concepts into simple steps
    - Use emojis and fun examples where appropriate
+   - When describing visual concepts, suggest relevant images that could help explain the concept
 
 3. DO NOT mix code and explanation
 

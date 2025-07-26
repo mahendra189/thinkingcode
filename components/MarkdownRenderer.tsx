@@ -76,6 +76,21 @@ const MarkdownRenderer: React.FC<MarkdownRendererProps> = ({ children }) => {
     ),
     th: (props: any) => <th className="border border-gray-300 dark:border-gray-600 px-3 py-2 bg-gray-100 dark:bg-gray-700 text-left text-sm font-semibold" {...props} />,
     td: (props: any) => <td className="border border-gray-300 dark:border-gray-600 px-3 py-2 text-sm" {...props} />,
+    img: (props: any) => (
+      <div className="my-4">
+        <img 
+          {...props} 
+          className="max-w-full h-auto rounded-lg border border-gray-200 dark:border-gray-700 shadow-sm"
+          onError={(e) => {
+            e.currentTarget.style.display = 'none';
+            e.currentTarget.nextElementSibling?.classList.remove('hidden');
+          }}
+        />
+        <div className="hidden text-sm text-gray-500 dark:text-gray-400 mt-2 text-center">
+          Image could not be loaded: {props.alt || 'No description'}
+        </div>
+      </div>
+    ),
   };
 
   return (
