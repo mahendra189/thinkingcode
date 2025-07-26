@@ -9,6 +9,7 @@ import ReactMarkdown from "react-markdown";
 import Prism from "prismjs";
 import "prismjs/themes/prism-tomorrow.css";
 import mermaid from "mermaid";
+import MarkdownRenderer from "@/components/MarkdownRenderer";
 
 interface GenerateResponse {
   code: string;
@@ -39,6 +40,45 @@ export default function PlaygroundPage() {
       }, 0);
     }
   }, [codeOutput, loading]);
+
+  // Detect programming language from code content
+  const detectLanguage = (code: string): string => {
+    const firstLine = code.split('\n')[0].toLowerCase();
+    if (firstLine.includes('python') || code.includes('def ') || code.includes('import ') && code.includes('print(')) {
+      return 'python';
+    }
+    if (firstLine.includes('javascript') || code.includes('function ') || code.includes('const ') || code.includes('let ') || code.includes('console.log')) {
+      return 'javascript';
+    }
+    if (firstLine.includes('java') || code.includes('public class') || code.includes('System.out.println')) {
+      return 'java';
+    }
+    if (firstLine.includes('cpp') || code.includes('#include') || code.includes('std::cout')) {
+      return 'cpp';
+    }
+    if (firstLine.includes('c#') || code.includes('using System') || code.includes('Console.WriteLine')) {
+      return 'csharp';
+    }
+    if (firstLine.includes('php') || code.includes('<?php') || code.includes('echo ')) {
+      return 'php';
+    }
+    if (firstLine.includes('ruby') || code.includes('puts ') || code.includes('def ')) {
+      return 'ruby';
+    }
+    if (firstLine.includes('go') || code.includes('package main') || code.includes('fmt.Println')) {
+      return 'go';
+    }
+    if (firstLine.includes('rust') || code.includes('fn main') || code.includes('println!')) {
+      return 'rust';
+    }
+    if (firstLine.includes('swift') || code.includes('import Foundation') || code.includes('print(')) {
+      return 'swift';
+    }
+    // Default to javascript if no specific language is detected
+    return 'javascript';
+  };
+
+  const detectedLanguage = detectLanguage(codeOutput);
 
   useEffect(() => {
     if (explanation) {
@@ -213,15 +253,15 @@ export default function PlaygroundPage() {
                 ) : codeOutput ? (
                   <pre
                     key={codeKey}
-                    className="language-javascript text-sm rounded-lg overflow-auto bg-gray-900 text-white p-4 font-mono scrollbar-thin scrollbar-thumb-gray-700 scrollbar-track-gray-900 border border-gray-200 dark:border-gray-800"
+                    className={`language-${detectedLanguage} text-sm rounded-lg overflow-auto bg-gray-900 text-white p-4 font-mono scrollbar-thin scrollbar-thumb-gray-700 scrollbar-track-gray-900 border border-gray-200 dark:border-gray-800`}
                   >
-                    <code className="language-javascript">
+                    <code className={`language-${detectedLanguage}`}>
                       {codeOutput}
                     </code>
                   </pre>
                 ) : (
-                  <pre className="language-javascript text-sm rounded-lg overflow-auto bg-gray-900 text-white p-4 font-mono scrollbar-thin scrollbar-thumb-gray-700 scrollbar-track-gray-900 border border-gray-200 dark:border-gray-800">
-                    <code className="language-javascript">
+                  <pre className={`language-${detectedLanguage} text-sm rounded-lg overflow-auto bg-gray-900 text-white p-4 font-mono scrollbar-thin scrollbar-thumb-gray-700 scrollbar-track-gray-900 border border-gray-200 dark:border-gray-800`}>
+                    <code className={`language-${detectedLanguage}`}>
                       <span className="text-gray-500">// Your generated code will appear here...</span>
                     </code>
                   </pre>
@@ -242,9 +282,7 @@ export default function PlaygroundPage() {
                     <Spinner size="lg" />
                   </div>
                 ) : explanation ? (
-                  <ReactMarkdown components={components}>
-                    {explanation}
-                  </ReactMarkdown>
+                  <MarkdownRenderer>{explanation}</MarkdownRenderer>
                 ) : (
                   <p className="text-gray-600 dark:text-gray-400 text-sm">
                     A fun and simple explanation will appear here, perfect for beginners! 🎉
