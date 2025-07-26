@@ -1,9 +1,8 @@
-import React, { useEffect, useRef } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import remarkMath from "remark-math";
 import rehypeKatex from "rehype-katex";
-import mermaid from "mermaid";
 import "katex/dist/katex.min.css";
 
 interface MarkdownRendererProps {
@@ -12,26 +11,45 @@ interface MarkdownRendererProps {
 
 const MarkdownRenderer: React.FC<MarkdownRendererProps> = ({ children }) => {
   const containerRef = useRef<HTMLDivElement>(null);
+  const [isClient, setIsClient] = useState(false);
 
   useEffect(() => {
-    if (containerRef.current) {
-      // Render Mermaid diagrams after markdown is rendered
-      mermaid.contentLoaded();
+    setIsClient(true);
+  }, []);
+
+  useEffect(() => {
+    if (isClient && containerRef.current) {
+      // Dynamically import mermaid only on client side
+      import("mermaid").then((mermaidModule) => {
+        const mermaid = mermaidModule.default;
+        mermaid.contentLoaded();
+      });
     }
-  }, [children]);
+  }, [children, isClient]);
 
   // Custom renderer for code blocks
   const components = {
     code({ node, inline, className, children, ...props }: any) {
       const match = /language-(\w+)/.exec(className || "");
       const isMermaid = match && match[1] === "mermaid";
-      if (isMermaid) {
+      
+      if (isMermaid && isClient) {
         return (
           <div className="my-4 p-4 bg-gray-50 dark:bg-gray-800 rounded-lg border">
             <div className="mermaid">{String(children).trim()}</div>
           </div>
         );
       }
+      
+      if (isMermaid && !isClient) {
+        // Show placeholder during SSR
+        return (
+          <div className="my-4 p-4 bg-gray-50 dark:bg-gray-800 rounded-lg border">
+            <div className="text-gray-500 text-sm">Loading diagram...</div>
+          </div>
+        );
+      }
+      
       return (
         <code
           className={

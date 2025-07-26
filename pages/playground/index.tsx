@@ -6,9 +6,7 @@ import { Spinner } from "@heroui/spinner";
 import { title } from "@/components/primitives";
 import DefaultLayout from "@/layouts/default";
 import MarkdownRenderer from "@/components/MarkdownRenderer";
-import Prism from "prismjs";
 import "prismjs/themes/prism-tomorrow.css";
-import mermaid from "mermaid";
 
 const LANGUAGE_OPTIONS = [
   { label: "Python", value: "python" },
@@ -28,12 +26,7 @@ interface GenerateResponse {
   explanation: string;
 }
 
-// Initialize mermaid
-mermaid.initialize({
-  startOnLoad: true,
-  theme: 'default',
-  securityLevel: 'loose',
-});
+
 
 export default function PlaygroundPage() {
   const [input, setInput] = useState("");
@@ -48,9 +41,13 @@ export default function PlaygroundPage() {
   useEffect(() => {
     if (codeOutput && !loading) {
       setCodeKey((prev) => prev + 1);
-      setTimeout(() => {
-        Prism.highlightAll();
-      }, 0);
+      // Delay Prism highlighting to ensure DOM is ready
+      setTimeout(async () => {
+        if (typeof window !== "undefined") {
+          const Prism = await import("prismjs");
+          Prism.default.highlightAll();
+        }
+      }, 100);
     }
   }, [codeOutput, loading]);
 
@@ -93,14 +90,7 @@ export default function PlaygroundPage() {
 
   const detectedLanguage = detectLanguage(codeOutput);
 
-  useEffect(() => {
-    if (explanation) {
-      // Render mermaid diagrams after explanation is loaded
-      setTimeout(() => {
-        mermaid.contentLoaded();
-      }, 100);
-    }
-  }, [explanation]);
+
 
   const handleCopyCode = async () => {
     if (codeOutput) {
@@ -126,14 +116,16 @@ export default function PlaygroundPage() {
         body: JSON.stringify({ input: input.trim(), language: selectedLanguage }),
       });
       if (!response.ok) {
-        throw new Error(`HTTP error! status: ${response.status}`);
+        const errorData = await response.json();
+        throw new Error(errorData.details || errorData.error || `HTTP error! status: ${response.status}`);
       }
       const data: GenerateResponse = await response.json();
       setCodeOutput(data.code);
       setExplanation(data.explanation);
     } catch (err) {
       console.error("Error generating code:", err);
-      setError(err instanceof Error ? err.message : "Failed to generate code. Please try again.");
+      const errorMessage = err instanceof Error ? err.message : "Failed to generate code. Please try again.";
+      setError(errorMessage);
     } finally {
       setLoading(false);
     }
@@ -282,11 +274,9 @@ export default function PlaygroundPage() {
                     </code>
                   </pre>
                 ) : (
-                  <pre className={`language-${selectedLanguage} text-sm rounded-lg overflow-auto bg-gray-900 text-white p-4 font-mono scrollbar-thin scrollbar-thumb-gray-700 scrollbar-track-gray-900 border border-gray-200 dark:border-gray-800`}>
-                    <code className={`language-${selectedLanguage}`}>
-                      <span className="text-gray-500">// Your generated code will appear here...</span>
-                    </code>
-                  </pre>
+                  <div className="text-sm rounded-lg overflow-auto bg-gray-900 text-white p-4 font-mono scrollbar-thin scrollbar-thumb-gray-700 scrollbar-track-gray-900 border border-gray-200 dark:border-gray-800">
+                    <span className="text-gray-500">// Your generated code will appear here...</span>
+                  </div>
                 )}
               </div>
             </div>
