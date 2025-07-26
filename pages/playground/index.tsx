@@ -1,10 +1,13 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Button } from "@heroui/button";
-import { Textarea } from "@heroui/input";
-import { Card, CardBody, CardHeader } from "@heroui/card";
+import { Input } from "@heroui/input";
+import { Card } from "@heroui/card";
 import { Spinner } from "@heroui/spinner";
 import { title } from "@/components/primitives";
 import DefaultLayout from "@/layouts/default";
+import ReactMarkdown from "react-markdown";
+import Prism from "prismjs";
+import "prismjs/themes/prism-tomorrow.css";
 
 interface GenerateResponse {
   code: string;
@@ -17,31 +20,35 @@ export default function PlaygroundPage() {
   const [explanation, setExplanation] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+  const [codeKey, setCodeKey] = useState(0);
+
+  useEffect(() => {
+    if (codeOutput && !loading) {
+      setCodeKey((prev) => prev + 1);
+      setTimeout(() => {
+        Prism.highlightAll();
+      }, 0);
+    }
+  }, [codeOutput, loading]);
 
   const handleGenerate = async () => {
     if (!input.trim()) {
       setError("Please describe what you want to code.");
       return;
     }
-
     setLoading(true);
     setError("");
     setCodeOutput("");
     setExplanation("");
-
     try {
       const response = await fetch("/api/generate", {
         method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
+        headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ input: input.trim() }),
       });
-
       if (!response.ok) {
         throw new Error(`HTTP error! status: ${response.status}`);
       }
-
       const data: GenerateResponse = await response.json();
       setCodeOutput(data.code);
       setExplanation(data.explanation);
@@ -55,112 +62,97 @@ export default function PlaygroundPage() {
 
   return (
     <DefaultLayout>
-      <div className="container mx-auto px-6 py-8">
+      <div className="container mx-auto px-4 py-8">
         {/* Page Title */}
         <div className="mb-8 text-center">
-          <h1 className={title({ size: "lg" })}>
-            ThinkingCode Playground
-          </h1>
+          <h1 className={title({ size: "lg" })}>ThinkingCode Playground</h1>
         </div>
 
-        {/* Main Content */}
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-          {/* Left Section - Input */}
-          <Card className="w-full">
-            <CardHeader className="pb-4">
-              <h2 className="text-xl font-semibold text-gray-900 dark:text-white">
-                Describe Your Code
-              </h2>
-            </CardHeader>
-            <CardBody className="space-y-4">
-              <Textarea
-                placeholder="Describe what you want to code..."
-                minRows={8}
-                maxRows={12}
-                className="w-full"
-                value={input}
-                onChange={(e) => setInput(e.target.value)}
-                isDisabled={loading}
-                classNames={{
-                  input: "resize-none",
-                  inputWrapper: "min-h-[200px]",
-                }}
-              />
-              
-              {/* Error Message */}
-              {error && (
-                <div className="text-red-600 dark:text-red-400 text-sm bg-red-50 dark:bg-red-900/20 p-3 rounded-lg">
-                  {error}
-                </div>
-              )}
+        {/* Input Box */}
+        <Card className="mb-6 p-0 border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-900 shadow-sm">
+          <div className="flex flex-col md:flex-row items-center gap-4 p-6">
+            <Input
+              type="text"
+              placeholder="Describe what you want to code..."
+              value={input}
+              onChange={(e) => setInput(e.target.value)}
+              isDisabled={loading}
+              className="flex-1 min-w-0"
+              classNames={{ inputWrapper: "min-h-[48px]" }}
+              onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); handleGenerate(); } }}
+            />
+            <Button
+              color="primary"
+              size="lg"
+              className="bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 min-w-[140px]"
+              onClick={handleGenerate}
+              isDisabled={loading || !input.trim()}
+              startContent={loading ? <Spinner size="sm" color="white" /> : undefined}
+            >
+              {loading ? "Generating..." : "Generate"}
+            </Button>
+          </div>
+          {error && (
+            <div className="text-red-600 dark:text-red-400 text-sm bg-red-50 dark:bg-red-900/20 p-3 rounded-b-lg border-t border-gray-200 dark:border-gray-700">
+              {error}
+            </div>
+          )}
+        </Card>
 
-              <Button
-                color="primary"
-                size="lg"
-                className="w-full bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700"
-                onClick={handleGenerate}
-                isDisabled={loading || !input.trim()}
-                startContent={loading ? <Spinner size="sm" color="white" /> : undefined}
-              >
-                {loading ? "Generating..." : "Generate Code"}
-              </Button>
-            </CardBody>
-          </Card>
-
-          {/* Right Section - Output */}
-          <div className="space-y-6">
-            {/* Code Block */}
-            <Card className="w-full">
-              <CardHeader className="pb-4">
-                <h2 className="text-xl font-semibold text-gray-900 dark:text-white">
-                  Generated Code
-                </h2>
-              </CardHeader>
-              <CardBody>
-                <div className="bg-gray-900 dark:bg-gray-900 rounded-lg p-4 min-h-[200px]">
-                  <pre className="text-gray-300 text-sm">
-                    <code>
-                      {loading ? (
-                        <div className="flex items-center justify-center h-32">
-                          <Spinner size="lg" color="white" />
-                        </div>
-                      ) : codeOutput ? (
-                        codeOutput
-                      ) : (
-                        <span className="text-gray-500">// Your generated code will appear here...</span>
-                      )}
+        {/* Output Section: Horizontal Flex */}
+        <div className="flex flex-col lg:flex-row gap-6">
+          {/* Code Output */}
+          <Card className="flex-1 p-0 border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-900 shadow-sm overflow-hidden">
+            <div className="px-5 pt-5 pb-2 border-b border-gray-200 dark:border-gray-800">
+              <h2 className="text-lg font-semibold text-gray-900 dark:text-white">Code</h2>
+            </div>
+            <div className="px-5 py-4">
+              <div className="relative">
+                {loading ? (
+                  <div className="flex items-center justify-center h-32">
+                    <Spinner size="lg" color="white" />
+                  </div>
+                ) : codeOutput ? (
+                  <pre
+                    key={codeKey}
+                    className="language-javascript text-sm rounded-lg max-h-80 overflow-auto bg-gray-900 text-white p-4 font-mono scrollbar-thin scrollbar-thumb-gray-700 scrollbar-track-gray-900 border border-gray-200 dark:border-gray-800"
+                  >
+                    <code className="language-javascript">
+                      {codeOutput}
                     </code>
                   </pre>
-                </div>
-              </CardBody>
-            </Card>
+                ) : (
+                  <pre className="language-javascript text-sm rounded-lg max-h-80 overflow-auto bg-gray-900 text-white p-4 font-mono scrollbar-thin scrollbar-thumb-gray-700 scrollbar-track-gray-900 border border-gray-200 dark:border-gray-800">
+                    <code className="language-javascript">
+                      <span className="text-gray-500">// Your generated code will appear here...</span>
+                    </code>
+                  </pre>
+                )}
+              </div>
+            </div>
+          </Card>
 
-            {/* Explanation Block */}
-            <Card className="w-full">
-              <CardHeader className="pb-4">
-                <h2 className="text-xl font-semibold text-gray-900 dark:text-white">
-                  Explanation
-                </h2>
-              </CardHeader>
-              <CardBody>
-                <div className="bg-gray-50 dark:bg-gray-700/50 rounded-lg p-4 min-h-[150px]">
-                  {loading ? (
-                    <div className="flex items-center justify-center h-24">
-                      <Spinner size="lg" />
-                    </div>
-                  ) : explanation ? (
-                    <p className="text-gray-600 dark:text-gray-400 text-sm whitespace-pre-wrap">
-                      {explanation}
-                    </p>
-                  ) : (
-                    <p className="text-gray-600 dark:text-gray-400 text-sm">
-                      Explanation of the generated code will appear here...
-                    </p>
-                  )}
-                </div>
-              </CardBody>
-            </Card>
-          </div>
+          {/* Explanation Output */}
+          <Card className="flex-1 p-0 border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 shadow-sm overflow-hidden">
+            <div className="px-5 pt-5 pb-2 border-b border-gray-200 dark:border-gray-700">
+              <h2 className="text-lg font-semibold text-gray-900 dark:text-white">Explanation</h2>
+            </div>
+            <div className="px-5 py-4 max-h-80 overflow-auto">
+              <div className="prose prose-sm dark:prose-invert max-w-none">
+                {loading ? (
+                  <div className="flex items-center justify-center h-24">
+                    <Spinner size="lg" />
+                  </div>
+                ) : explanation ? (
+                  <ReactMarkdown>{explanation}</ReactMarkdown>
+                ) : (
+                  <p className="text-gray-600 dark:text-gray-400 text-sm">
+                    Explanation of the generated code will appear here...
+                  </p>
+                )}
+              </div>
+            </div>
+          </Card>
         </div>
       </div>
     </DefaultLayout>

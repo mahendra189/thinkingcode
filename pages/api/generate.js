@@ -17,8 +17,8 @@ export default async function handler(req, res) {
       return res.status(500).json({ error: 'OpenRouter API key not configured' });
     }
 
-    // Merge system instructions into the user message
-    const mergedPrompt = `Generate code for: ${input}\n\nOnly generate clean, beginner-friendly code. After the code, provide a simple explanation. Use comments in the code to explain complex parts. Make the code easy to understand for beginners. If the request is unclear, ask for clarification.`;
+    // Updated prompt as requested
+    const mergedPrompt = `You're a helpful coding assistant. When a user gives a request:\n- First, respond with ONLY the code in a code block without any comments\n- Then, add a new section titled ## Explanation and explain each line using markdown\n- Use bullet points or \`inline code\` formatting for keywords\n- DO NOT mix code and explanation\n\nRequest: ${input}`;
 
     // Call OpenRouter API with Gemma model (no system prompt allowed)
     const response = await fetch('https://openrouter.ai/api/v1/chat/completions', {
@@ -49,64 +49,16 @@ export default async function handler(req, res) {
     }
 
     const data = await response.json();
-    const assistantMessage = data.choices[0]?.message?.content;
+    const content = data.choices[0]?.message?.content || '';
+    const [codeBlock, ...rest] = content.split('## Explanation');
 
-    if (!assistantMessage) {
-      throw new Error('No response from OpenRouter');
-    }
-
-    // Split the response into code and explanation
-    // Look for common patterns to separate code from explanation
-    const lines = assistantMessage.split('\n');
-    let codeLines = [];
-    let explanationLines = [];
-    let inCodeBlock = false;
-
-    for (const line of lines) {
-      // Check if we're entering a code block
-      if (line.trim().startsWith('```') || line.trim().startsWith('`')) {
-        inCodeBlock = !inCodeBlock;
-        continue;
-      }
-
-      // If we're in a code block or the line looks like code, add to code
-      if (inCodeBlock || 
-          line.includes('function') || 
-          line.includes('const ') || 
-          line.includes('let ') || 
-          line.includes('var ') ||
-          line.includes('import ') ||
-          line.includes('export ') ||
-          line.includes('class ') ||
-          line.includes('if (') ||
-          line.includes('for (') ||
-          line.includes('while (') ||
-          line.includes('return ') ||
-          line.includes('console.') ||
-          line.includes('//') ||
-          line.includes('/*') ||
-          line.includes('*/') ||
-          line.trim().endsWith(';') ||
-          line.trim().endsWith('{') ||
-          line.trim().endsWith('}')) {
-        codeLines.push(line);
-      } else {
-        explanationLines.push(line);
-      }
-    }
-
-    // Clean up the arrays
-    const code = codeLines.join('\n').trim();
-    const explanation = explanationLines.join('\n').trim();
-
-    // If we couldn't separate them properly, use the full response as code
-    // and create a simple explanation
-    const finalCode = code || assistantMessage;
-    const finalExplanation = explanation || `This code implements the requested functionality: ${input}`;
+    // Remove code block markdown from code if present
+    const code = codeBlock?.replace(/^```[a-zA-Z]*\n?|```$/g, '').trim();
+    const explanation = rest.join('## Explanation')?.trim();
 
     return res.status(200).json({
-      code: finalCode,
-      explanation: finalExplanation,
+      code,
+      explanation,
     });
 
   } catch (error) {
