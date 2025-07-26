@@ -5,11 +5,23 @@ import { Card } from "@heroui/card";
 import { Spinner } from "@heroui/spinner";
 import { title } from "@/components/primitives";
 import DefaultLayout from "@/layouts/default";
-import ReactMarkdown from "react-markdown";
+import MarkdownRenderer from "@/components/MarkdownRenderer";
 import Prism from "prismjs";
 import "prismjs/themes/prism-tomorrow.css";
 import mermaid from "mermaid";
-import MarkdownRenderer from "@/components/MarkdownRenderer";
+
+const LANGUAGE_OPTIONS = [
+  { label: "Python", value: "python" },
+  { label: "JavaScript", value: "javascript" },
+  { label: "Java", value: "java" },
+  { label: "C++", value: "cpp" },
+  { label: "C#", value: "csharp" },
+  { label: "PHP", value: "php" },
+  { label: "Ruby", value: "ruby" },
+  { label: "Go", value: "go" },
+  { label: "Rust", value: "rust" },
+  { label: "Swift", value: "swift" },
+];
 
 interface GenerateResponse {
   code: string;
@@ -31,6 +43,7 @@ export default function PlaygroundPage() {
   const [error, setError] = useState("");
   const [codeKey, setCodeKey] = useState(0);
   const [copied, setCopied] = useState(false);
+  const [selectedLanguage, setSelectedLanguage] = useState("python");
 
   useEffect(() => {
     if (codeOutput && !loading) {
@@ -110,7 +123,7 @@ export default function PlaygroundPage() {
       const response = await fetch("/api/generate", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ input: input.trim() }),
+        body: JSON.stringify({ input: input.trim(), language: selectedLanguage }),
       });
       if (!response.ok) {
         throw new Error(`HTTP error! status: ${response.status}`);
@@ -192,7 +205,6 @@ export default function PlaygroundPage() {
   return (
     <DefaultLayout>
       <div className="container mx-auto px-4 py-8">
-        {/* Page Title */}
 
         {/* Input Box */}
         <Card className="mb-6 p-0 border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-900 shadow-sm">
@@ -207,6 +219,16 @@ export default function PlaygroundPage() {
               classNames={{ inputWrapper: "min-h-[48px]" }}
               onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); handleGenerate(); } }}
             />
+            <select
+              value={selectedLanguage}
+              onChange={e => setSelectedLanguage(e.target.value)}
+              className="rounded-lg border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-900 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+              disabled={loading}
+            >
+              {LANGUAGE_OPTIONS.map(opt => (
+                <option key={opt.value} value={opt.value}>{opt.label}</option>
+              ))}
+            </select>
             <Button
               color="primary"
               size="lg"
@@ -253,15 +275,15 @@ export default function PlaygroundPage() {
                 ) : codeOutput ? (
                   <pre
                     key={codeKey}
-                    className={`language-${detectedLanguage} text-sm rounded-lg overflow-auto bg-gray-900 text-white p-4 font-mono scrollbar-thin scrollbar-thumb-gray-700 scrollbar-track-gray-900 border border-gray-200 dark:border-gray-800`}
+                    className={`language-${selectedLanguage} text-sm rounded-lg overflow-auto bg-gray-900 text-white p-4 font-mono scrollbar-thin scrollbar-thumb-gray-700 scrollbar-track-gray-900 border border-gray-200 dark:border-gray-800`}
                   >
-                    <code className={`language-${detectedLanguage}`}>
+                    <code className={`language-${selectedLanguage}`}>
                       {codeOutput}
                     </code>
                   </pre>
                 ) : (
-                  <pre className={`language-${detectedLanguage} text-sm rounded-lg overflow-auto bg-gray-900 text-white p-4 font-mono scrollbar-thin scrollbar-thumb-gray-700 scrollbar-track-gray-900 border border-gray-200 dark:border-gray-800`}>
-                    <code className={`language-${detectedLanguage}`}>
+                  <pre className={`language-${selectedLanguage} text-sm rounded-lg overflow-auto bg-gray-900 text-white p-4 font-mono scrollbar-thin scrollbar-thumb-gray-700 scrollbar-track-gray-900 border border-gray-200 dark:border-gray-800`}>
+                    <code className={`language-${selectedLanguage}`}>
                       <span className="text-gray-500">// Your generated code will appear here...</span>
                     </code>
                   </pre>
@@ -273,7 +295,7 @@ export default function PlaygroundPage() {
           {/* Explanation Output */}
           <Card className="flex-1 p-0 border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 shadow-sm overflow-hidden">
             <div className="px-5 pt-5 pb-2 border-b border-gray-200 dark:border-gray-700">
-              <h2 className="text-lg font-semibold text-gray-900 dark:text-white">📘 Explanation for Kids</h2>
+              <h2 className="text-lg font-semibold text-gray-900 dark:text-white">📘 Explanation</h2>
             </div>
             <div className="px-5 py-4 overflow-auto">
               <div className="prose prose-sm dark:prose-invert max-w-none">

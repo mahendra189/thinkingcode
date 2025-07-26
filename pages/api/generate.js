@@ -50,10 +50,21 @@ export default async function handler(req, res) {
 
     const data = await response.json();
     const content = data.choices[0]?.message?.content || '';
+    console.log('Raw API response:', content);
+    
     const [codeBlock, ...rest] = content.split('## Explanation');
+    console.log('Code block before cleaning:', codeBlock);
 
-    // Remove code block markdown from code if present
-    const code = codeBlock?.replace(/^```[a-zA-Z]*\n?|```$/g, '').trim();
+    // Remove code block markdown from code if present - more robust cleaning
+    let code = codeBlock?.trim() || '';
+    
+    // Remove leading ```language and trailing ```
+    code = code.replace(/^```[a-zA-Z]*\n?/, ''); // Remove opening ```
+    code = code.replace(/```$/, ''); // Remove closing ```
+    code = code.trim();
+    
+    console.log('Code after cleaning:', code);
+    
     const explanation = rest.join('## Explanation')?.trim();
 
     return res.status(200).json({
