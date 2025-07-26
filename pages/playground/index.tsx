@@ -8,11 +8,19 @@ import DefaultLayout from "@/layouts/default";
 import ReactMarkdown from "react-markdown";
 import Prism from "prismjs";
 import "prismjs/themes/prism-tomorrow.css";
+import mermaid from "mermaid";
 
 interface GenerateResponse {
   code: string;
   explanation: string;
 }
+
+// Initialize mermaid
+mermaid.initialize({
+  startOnLoad: true,
+  theme: 'default',
+  securityLevel: 'loose',
+});
 
 export default function PlaygroundPage() {
   const [input, setInput] = useState("");
@@ -21,6 +29,7 @@ export default function PlaygroundPage() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [codeKey, setCodeKey] = useState(0);
+  const [copied, setCopied] = useState(false);
 
   useEffect(() => {
     if (codeOutput && !loading) {
@@ -30,6 +39,23 @@ export default function PlaygroundPage() {
       }, 0);
     }
   }, [codeOutput, loading]);
+
+  useEffect(() => {
+    if (explanation) {
+      // Render mermaid diagrams after explanation is loaded
+      setTimeout(() => {
+        mermaid.contentLoaded();
+      }, 100);
+    }
+  }, [explanation]);
+
+  const handleCopyCode = async () => {
+    if (codeOutput) {
+      await navigator.clipboard.writeText(codeOutput);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    }
+  };
 
   const handleGenerate = async () => {
     if (!input.trim()) {
@@ -60,13 +86,73 @@ export default function PlaygroundPage() {
     }
   };
 
+  // Custom components for enhanced markdown rendering
+  const components = {
+    h3: (props: any) => (
+      <h3 className="text-lg font-bold text-blue-600 dark:text-blue-400 mt-4 mb-2">
+        {props.children}
+      </h3>
+    ),
+    ul: (props: any) => (
+      <ul className="list-disc list-inside space-y-1 my-2 text-gray-700 dark:text-gray-300">
+        {props.children}
+      </ul>
+    ),
+    li: (props: any) => (
+      <li className="text-sm leading-relaxed">
+        {props.children}
+      </li>
+    ),
+    p: (props: any) => (
+      <p className="text-sm leading-relaxed text-gray-700 dark:text-gray-300 mb-3">
+        {props.children}
+      </p>
+    ),
+    code: (props: any) => (
+      <code className="bg-gray-100 dark:bg-gray-700 px-1 py-0.5 rounded text-xs font-mono text-purple-600 dark:text-purple-400">
+        {props.children}
+      </code>
+    ),
+    pre: (props: any) => {
+      const content = props.children as React.ReactElement;
+      if (content?.props?.children?.includes?.('mermaid')) {
+        return (
+          <div className="my-4 p-4 bg-gray-50 dark:bg-gray-800 rounded-lg border">
+            <div className="mermaid">
+              {content.props.children}
+            </div>
+          </div>
+        );
+      }
+      return (
+        <pre className="bg-gray-100 dark:bg-gray-700 p-3 rounded-lg overflow-x-auto text-xs">
+          {props.children}
+        </pre>
+      );
+    },
+    table: (props: any) => (
+      <div className="overflow-x-auto my-4">
+        <table className="min-w-full border border-gray-300 dark:border-gray-600 rounded-lg">
+          {props.children}
+        </table>
+      </div>
+    ),
+    th: (props: any) => (
+      <th className="border border-gray-300 dark:border-gray-600 px-3 py-2 bg-gray-100 dark:bg-gray-700 text-left text-sm font-semibold">
+        {props.children}
+      </th>
+    ),
+    td: (props: any) => (
+      <td className="border border-gray-300 dark:border-gray-600 px-3 py-2 text-sm">
+        {props.children}
+      </td>
+    ),
+  };
+
   return (
     <DefaultLayout>
       <div className="container mx-auto px-4 py-8">
         {/* Page Title */}
-        <div className="mb-8 text-center">
-          <h1 className={title({ size: "lg" })}>ThinkingCode Playground</h1>
-        </div>
 
         {/* Input Box */}
         <Card className="mb-6 p-0 border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-900 shadow-sm">
@@ -104,7 +190,19 @@ export default function PlaygroundPage() {
           {/* Code Output */}
           <Card className="flex-1 p-0 border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-900 shadow-sm overflow-hidden">
             <div className="px-5 pt-5 pb-2 border-b border-gray-200 dark:border-gray-800">
-              <h2 className="text-lg font-semibold text-gray-900 dark:text-white">Code</h2>
+              <div className="flex items-center justify-between">
+                <h2 className="text-lg font-semibold text-gray-900 dark:text-white">🧑‍💻 Generated Code</h2>
+                {codeOutput && (
+                  <Button
+                    size="sm"
+                    variant="flat"
+                    onClick={handleCopyCode}
+                    className="text-xs"
+                  >
+                    {copied ? "Copied!" : "Copy"}
+                  </Button>
+                )}
+              </div>
             </div>
             <div className="px-5 py-4">
               <div className="relative">
@@ -115,14 +213,14 @@ export default function PlaygroundPage() {
                 ) : codeOutput ? (
                   <pre
                     key={codeKey}
-                    className="language-javascript text-sm rounded-lg max-h-80 overflow-auto bg-gray-900 text-white p-4 font-mono scrollbar-thin scrollbar-thumb-gray-700 scrollbar-track-gray-900 border border-gray-200 dark:border-gray-800"
+                    className="language-javascript text-sm rounded-lg overflow-auto bg-gray-900 text-white p-4 font-mono scrollbar-thin scrollbar-thumb-gray-700 scrollbar-track-gray-900 border border-gray-200 dark:border-gray-800"
                   >
                     <code className="language-javascript">
                       {codeOutput}
                     </code>
                   </pre>
                 ) : (
-                  <pre className="language-javascript text-sm rounded-lg max-h-80 overflow-auto bg-gray-900 text-white p-4 font-mono scrollbar-thin scrollbar-thumb-gray-700 scrollbar-track-gray-900 border border-gray-200 dark:border-gray-800">
+                  <pre className="language-javascript text-sm rounded-lg overflow-auto bg-gray-900 text-white p-4 font-mono scrollbar-thin scrollbar-thumb-gray-700 scrollbar-track-gray-900 border border-gray-200 dark:border-gray-800">
                     <code className="language-javascript">
                       <span className="text-gray-500">// Your generated code will appear here...</span>
                     </code>
@@ -135,19 +233,21 @@ export default function PlaygroundPage() {
           {/* Explanation Output */}
           <Card className="flex-1 p-0 border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 shadow-sm overflow-hidden">
             <div className="px-5 pt-5 pb-2 border-b border-gray-200 dark:border-gray-700">
-              <h2 className="text-lg font-semibold text-gray-900 dark:text-white">Explanation</h2>
+              <h2 className="text-lg font-semibold text-gray-900 dark:text-white">📘 Explanation for Kids</h2>
             </div>
-            <div className="px-5 py-4 max-h-80 overflow-auto">
+            <div className="px-5 py-4 overflow-auto">
               <div className="prose prose-sm dark:prose-invert max-w-none">
                 {loading ? (
                   <div className="flex items-center justify-center h-24">
                     <Spinner size="lg" />
                   </div>
                 ) : explanation ? (
-                  <ReactMarkdown>{explanation}</ReactMarkdown>
+                  <ReactMarkdown components={components}>
+                    {explanation}
+                  </ReactMarkdown>
                 ) : (
                   <p className="text-gray-600 dark:text-gray-400 text-sm">
-                    Explanation of the generated code will appear here...
+                    A fun and simple explanation will appear here, perfect for beginners! 🎉
                   </p>
                 )}
               </div>
