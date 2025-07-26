@@ -34,6 +34,20 @@ You can use one of them `npm`, `yarn`, `pnpm`, `bun`, Example using `npm`:
 npm install
 ```
 
+### Environment Setup
+
+For the playground functionality, you need to set up your OpenRouter API key:
+
+1. Create a `.env.local` file in the root directory
+2. Add your OpenRouter API key:
+
+```bash
+OPENROUTER_API_KEY=your_openrouter_api_key_here
+SITE_URL=http://localhost:3000
+```
+
+You can get an API key from [OpenRouter Platform](https://openrouter.ai/keys).
+
 ### Run the development server
 
 ```bash
