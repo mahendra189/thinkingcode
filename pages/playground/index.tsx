@@ -1,10 +1,58 @@
+import { useState } from "react";
 import { Button } from "@heroui/button";
 import { Textarea } from "@heroui/input";
 import { Card, CardBody, CardHeader } from "@heroui/card";
+import { Spinner } from "@heroui/spinner";
 import { title } from "@/components/primitives";
 import DefaultLayout from "@/layouts/default";
 
+interface GenerateResponse {
+  code: string;
+  explanation: string;
+}
+
 export default function PlaygroundPage() {
+  const [input, setInput] = useState("");
+  const [codeOutput, setCodeOutput] = useState("");
+  const [explanation, setExplanation] = useState("");
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
+
+  const handleGenerate = async () => {
+    if (!input.trim()) {
+      setError("Please describe what you want to code.");
+      return;
+    }
+
+    setLoading(true);
+    setError("");
+    setCodeOutput("");
+    setExplanation("");
+
+    try {
+      const response = await fetch("/api/generate", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ input: input.trim() }),
+      });
+
+      if (!response.ok) {
+        throw new Error(`HTTP error! status: ${response.status}`);
+      }
+
+      const data: GenerateResponse = await response.json();
+      setCodeOutput(data.code);
+      setExplanation(data.explanation);
+    } catch (err) {
+      console.error("Error generating code:", err);
+      setError(err instanceof Error ? err.message : "Failed to generate code. Please try again.");
+    } finally {
+      setLoading(false);
+    }
+  };
+
   return (
     <DefaultLayout>
       <div className="container mx-auto px-6 py-8">
@@ -30,17 +78,31 @@ export default function PlaygroundPage() {
                 minRows={8}
                 maxRows={12}
                 className="w-full"
+                value={input}
+                onChange={(e) => setInput(e.target.value)}
+                isDisabled={loading}
                 classNames={{
                   input: "resize-none",
                   inputWrapper: "min-h-[200px]",
                 }}
               />
+              
+              {/* Error Message */}
+              {error && (
+                <div className="text-red-600 dark:text-red-400 text-sm bg-red-50 dark:bg-red-900/20 p-3 rounded-lg">
+                  {error}
+                </div>
+              )}
+
               <Button
                 color="primary"
                 size="lg"
                 className="w-full bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700"
+                onClick={handleGenerate}
+                isDisabled={loading || !input.trim()}
+                startContent={loading ? <Spinner size="sm" color="white" /> : undefined}
               >
-                Generate Code
+                {loading ? "Generating..." : "Generate Code"}
               </Button>
             </CardBody>
           </Card>
@@ -58,8 +120,15 @@ export default function PlaygroundPage() {
                 <div className="bg-gray-900 dark:bg-gray-900 rounded-lg p-4 min-h-[200px]">
                   <pre className="text-gray-300 text-sm">
                     <code>
-                      {/* Placeholder for generated code */}
-                      <span className="text-gray-500">// Your generated code will appear here...</span>
+                      {loading ? (
+                        <div className="flex items-center justify-center h-32">
+                          <Spinner size="lg" color="white" />
+                        </div>
+                      ) : codeOutput ? (
+                        codeOutput
+                      ) : (
+                        <span className="text-gray-500">// Your generated code will appear here...</span>
+                      )}
                     </code>
                   </pre>
                 </div>
@@ -75,10 +144,19 @@ export default function PlaygroundPage() {
               </CardHeader>
               <CardBody>
                 <div className="bg-gray-50 dark:bg-gray-700/50 rounded-lg p-4 min-h-[150px]">
-                  <p className="text-gray-600 dark:text-gray-400 text-sm">
-                    {/* Placeholder for explanation */}
-                    Explanation of the generated code will appear here...
-                  </p>
+                  {loading ? (
+                    <div className="flex items-center justify-center h-24">
+                      <Spinner size="lg" />
+                    </div>
+                  ) : explanation ? (
+                    <p className="text-gray-600 dark:text-gray-400 text-sm whitespace-pre-wrap">
+                      {explanation}
+                    </p>
+                  ) : (
+                    <p className="text-gray-600 dark:text-gray-400 text-sm">
+                      Explanation of the generated code will appear here...
+                    </p>
+                  )}
                 </div>
               </CardBody>
             </Card>
