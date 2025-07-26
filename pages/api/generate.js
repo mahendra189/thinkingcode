@@ -17,17 +17,10 @@ export default async function handler(req, res) {
       return res.status(500).json({ error: 'OpenRouter API key not configured' });
     }
 
-    // Prepare the system prompt
-    const systemPrompt = `You're a code generator. Only generate clean, beginner-friendly code. 
-    
-    When responding:
-    1. Generate only the code without any markdown formatting
-    2. Provide a clear, simple explanation of what the code does
-    3. Use comments in the code to explain complex parts
-    4. Make the code easy to understand for beginners
-    5. If the request is unclear, ask for clarification`;
+    // Merge system instructions into the user message
+    const mergedPrompt = `Generate code for: ${input}\n\nOnly generate clean, beginner-friendly code. After the code, provide a simple explanation. Use comments in the code to explain complex parts. Make the code easy to understand for beginners. If the request is unclear, ask for clarification.`;
 
-    // Call OpenRouter API with Qwen Coder model
+    // Call OpenRouter API with Gemma model (no system prompt allowed)
     const response = await fetch('https://openrouter.ai/api/v1/chat/completions', {
       method: 'POST',
       headers: {
@@ -37,15 +30,11 @@ export default async function handler(req, res) {
         'Content-Type': 'application/json'
       },
       body: JSON.stringify({
-        model: 'qwen/qwen3-coder:free',
+        model: 'google/gemma-3n-e4b-it:free',
         messages: [
           {
-            role: 'system',
-            content: systemPrompt,
-          },
-          {
             role: 'user',
-            content: `Generate code for: ${input}`,
+            content: mergedPrompt,
           },
         ],
         max_tokens: 1000,
