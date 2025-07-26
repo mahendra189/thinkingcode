@@ -18,7 +18,7 @@ export default async function handler(req, res) {
     }
 
     // Updated prompt as requested
-    const mergedPrompt = `You're a helpful coding assistant. When a user gives a request:\n- First, respond with ONLY the code in a code block without any comments\n- Then, add a new section titled ## Explanation and explain each line using markdown\n- Use bullet points or \`inline code\` formatting for keywords\n- DO NOT mix code and explanation\n\nRequest: ${input}`;
+    const mergedPrompt = `You're a helpful coding assistant. When a user gives a request:\n- First, respond with ONLY the code in a code block without any comments\n- Then, add a new section titled ## Explanation and explain each line using markdown in a very simple way which kids also can relate and understand well\n- Use bullet points or \`inline code\` formatting for keywords\n- DO NOT mix code and explanation\n\nRequest: ${input}`;
 
     // Call OpenRouter API with Gemma model (no system prompt allowed)
     const response = await fetch('https://openrouter.ai/api/v1/chat/completions', {
