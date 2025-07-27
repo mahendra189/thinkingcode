@@ -7,6 +7,7 @@ import { title } from "@/components/primitives";
 import DefaultLayout from "@/layouts/default";
 import MarkdownRenderer from "@/components/MarkdownRenderer";
 import "prismjs/themes/prism-tomorrow.css";
+import CodeBlock from "@/components/CodeBlock";
 
 const LANGUAGE_OPTIONS = [
   { label: "Python", value: "python" },
@@ -251,7 +252,7 @@ export default function PlaygroundPage() {
                     size="sm"
                     variant="flat"
                     onClick={handleCopyCode}
-                    className="text-xs"
+                    className="text-xs hidden" // Hide old copy button, handled in CodeBlock
                   >
                     {copied ? "Copied!" : "Copy"}
                   </Button>
@@ -265,14 +266,7 @@ export default function PlaygroundPage() {
                     <Spinner size="lg" color="white" />
                   </div>
                 ) : codeOutput ? (
-                  <pre
-                    key={codeKey}
-                    className={`language-${selectedLanguage} text-sm rounded-lg overflow-auto bg-gray-900 text-white p-4 font-mono scrollbar-thin scrollbar-thumb-gray-700 scrollbar-track-gray-900 border border-gray-200 dark:border-gray-800`}
-                  >
-                    <code className={`language-${selectedLanguage}`}>
-                      {codeOutput}
-                    </code>
-                  </pre>
+                  <CodeBlock code={codeOutput} language={selectedLanguage} showLineNumbers />
                 ) : (
                   <div className="text-sm rounded-lg overflow-auto bg-gray-900 text-white p-4 font-mono scrollbar-thin scrollbar-thumb-gray-700 scrollbar-track-gray-900 border border-gray-200 dark:border-gray-800">
                     <span className="text-gray-500">// Your generated code will appear here...</span>
