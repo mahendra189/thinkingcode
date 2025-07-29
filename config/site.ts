@@ -12,14 +12,14 @@ export const siteConfig = {
       label: "Playground",
       href: "/playground",
     },
-    {
-      label: "Tutorials",
-      href: "/tutorials",
-    },
-    {
-      label: "Examples",
-      href: "/examples",
-    },
+    // {
+    //   label: "Tutorials",
+    //   href: "/tutorials",
+    // },
+    // {
+    //   label: "Examples",
+    //   href: "/examples",
+    // },
     {
       label: "About",
       href: "/about",
@@ -30,36 +30,35 @@ export const siteConfig = {
       label: "Playground",
       href: "/playground",
     },
-    {
-      label: "Tutorials",
-      href: "/tutorials",
-    },
-    {
-      label: "Examples",
-      href: "/examples",
-    },
-    {
-      label: "Documentation",
-      href: "/docs",
-    },
-    {
-      label: "Community",
-      href: "/community",
-    },
+    // {
+    //   label: "Tutorials",
+    //   href: "/tutorials",
+    // },
+    // {
+    //   label: "Examples",
+    //   href: "/examples",
+    // },
+    // {
+    //   label: "Documentation",
+    //   href: "/docs",
+    // },
+    // {
+    //   label: "Community",
+    //   href: "/community",
+    // },
     {
       label: "About",
       href: "/about",
     },
-    {
-      label: "Contact",
-      href: "/contact",
-    },
+    // {
+    //   label: "Contact",
+    //   href: "/contact",
+    // },
   ],
   links: {
-    github: "https://github.com/thinkingcode",
-    twitter: "https://twitter.com/thinkingcode",
-    docs: "https://docs.thinkingcode.com",
-    discord: "https://discord.gg/thinkingcode",
-    sponsor: "https://github.com/sponsors/thinkingcode",
+    github: "https://github.com/mahendra189",
+    twitter: "https://twitter.com/mahendr189",
+    // discord: "https://discord.gg/thinkingcode",
+    // sponsor: "https://github.com/sponsors/thinkingcode",
   },
 };
