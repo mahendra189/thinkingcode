@@ -37,7 +37,6 @@ export default function PlaygroundPage() {
   const [error, setError] = useState("");
   const [codeKey, setCodeKey] = useState(0);
   const [copied, setCopied] = useState(false);
-  const [selectedLanguage, setSelectedLanguage] = useState("python");
 
   useEffect(() => {
     if (codeOutput && !loading) {
@@ -114,7 +113,7 @@ export default function PlaygroundPage() {
       const response = await fetch("/api/generate", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ input: input.trim(), language: selectedLanguage }),
+        body: JSON.stringify({ input: input.trim()}),
       });
       if (!response.ok) {
         const errorData = await response.json();
@@ -212,16 +211,7 @@ export default function PlaygroundPage() {
               classNames={{ inputWrapper: "min-h-[48px]" }}
               onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); handleGenerate(); } }}
             />
-            <select
-              value={selectedLanguage}
-              onChange={e => setSelectedLanguage(e.target.value)}
-              className="rounded-lg border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-900 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
-              disabled={loading}
-            >
-              {LANGUAGE_OPTIONS.map(opt => (
-                <option key={opt.value} value={opt.value}>{opt.label}</option>
-              ))}
-            </select>
+            
             <Button
               color="primary"
               size="lg"
@@ -243,7 +233,7 @@ export default function PlaygroundPage() {
         {/* Output Section: Horizontal Flex */}
         <div className="flex flex-col lg:flex-row gap-6">
           {/* Code Output */}
-          <Card className="flex-1 p-0 border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-900 shadow-sm overflow-hidden">
+          <Card className="flex-1 h-fit p-0 border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-900 shadow-sm overflow-hidden">
             <div className="px-5 pt-5 pb-2 border-b border-gray-200 dark:border-gray-800">
               <div className="flex items-center justify-between">
                 <h2 className="text-lg font-semibold text-gray-900 dark:text-white">🧑‍💻 Generated Code</h2>
@@ -266,7 +256,7 @@ export default function PlaygroundPage() {
                     <Spinner size="lg" color="white" />
                   </div>
                 ) : codeOutput ? (
-                  <CodeBlock code={codeOutput} language={selectedLanguage} showLineNumbers />
+                  <CodeBlock code={codeOutput} language={detectLanguage(codeOutput)} />
                 ) : (
                   <div className="text-sm rounded-lg overflow-auto bg-gray-900 text-white p-4 font-mono scrollbar-thin scrollbar-thumb-gray-700 scrollbar-track-gray-900 border border-gray-200 dark:border-gray-800">
                     <span className="text-gray-500">// Your generated code will appear here...</span>
@@ -277,7 +267,7 @@ export default function PlaygroundPage() {
           </Card>
 
           {/* Explanation Output */}
-          <Card className="flex-1 p-0 border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 shadow-sm overflow-hidden">
+          <Card className="flex-1 h-fit p-0 border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 shadow-sm overflow-hidden">
             <div className="px-5 pt-5 pb-2 border-b border-gray-200 dark:border-gray-700">
               <h2 className="text-lg font-semibold text-gray-900 dark:text-white">📘 Explanation</h2>
             </div>
